@@ -1,6 +1,12 @@
 /* This is the whole synthetic event system of ReactJS/ReasonReact. The first module `Synthetic` represents
    the generic synthetic event. The rest are the specific ones.
 
+   `Synthetic` extends the `ReactSyntheticEvent` module from @rescript/react, which binds the members that
+   React DOM and React Native share. Code that doesn't depend on React DOM can use that module instead.
+
+   Targets, native events and other DOM values have the types of `ReactDOMTypes`. Use `:>` to convert them to
+   the types of a DOM binding.
+
    In each module, the type `t` commonly means "the type of that module" (OCaml convention). In our case, e.g.
    `ReactEvent.Mouse.t` represents a ReactJS synthetic mouse event. You'd use it to type your props:
 
@@ -36,30 +42,41 @@
    1. myMouseEvent.preventDefault() -> ReactEvent.Mouse.preventDefault(myMouseEvent)
    2. myKeyboardEvent.which -> ReactEvent.Keyboard.which(myKeyboardEvent)
  */
-type synthetic<'a> = JsxEvent.synthetic<'a>
+/* This names `event` rather than its alias `ReactSyntheticEvent.synthetic`: with one more alias, editor completion
+ on some events never returns (a bug in how the compiler's editor analysis resolves aliases). */
+type synthetic<'a> = ReactSyntheticEvent.event<'a>
 
 module Synthetic: {
-  type tag = JsxEvent.Synthetic.tag
+  type tag = ReactSyntheticEvent.tag
   type t = synthetic<tag>
   @get external bubbles: synthetic<'a> => bool = "bubbles"
   @get external cancelable: synthetic<'a> => bool = "cancelable"
+
   @get
-  external currentTarget: synthetic<'a> => {..} = "currentTarget"
+  external currentTarget: synthetic<'a> => ReactDOMTypes.element = "currentTarget"
+
   @get
   external defaultPrevented: synthetic<'a> => bool = "defaultPrevented"
+
   @get external eventPhase: synthetic<'a> => int = "eventPhase"
   @get external isTrusted: synthetic<'a> => bool = "isTrusted"
+
   @get
-  external nativeEvent: synthetic<'a> => {..} = "nativeEvent"
+  external nativeEvent: synthetic<'a> => ReactDOMTypes.event = "nativeEvent"
+
   @send
   external preventDefault: synthetic<'a> => unit = "preventDefault"
+
   @send
   external isDefaultPrevented: synthetic<'a> => bool = "isDefaultPrevented"
+
   @send
   external stopPropagation: synthetic<'a> => unit = "stopPropagation"
+
   @send
   external isPropagationStopped: synthetic<'a> => bool = "isPropagationStopped"
-  @get external target: synthetic<'a> => {..} = "target"
+
+  @get external target: synthetic<'a> => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: synthetic<'a> => float = "timeStamp"
   @get external type_: synthetic<'a> => string = "type"
   @send external persist: synthetic<'a> => unit = "persist"
@@ -69,41 +86,41 @@ module Synthetic: {
 external toSyntheticEvent: synthetic<'a> => Synthetic.t = "%identity"
 
 module Clipboard: {
-  type tag = JsxEvent.Clipboard.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.clipboardEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
-  @get external clipboardData: t => {..} = "clipboardData" /* Should return Dom.dataTransfer */
+  @get external clipboardData: t => ReactDOMTypes.dataTransfer = "clipboardData"
 }
 
 module Composition: {
-  type tag = JsxEvent.Composition.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.compositionEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
@@ -111,20 +128,23 @@ module Composition: {
 }
 
 module Keyboard: {
-  type tag = JsxEvent.Keyboard.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+
+  /** A plain `Event` when the browser fills in the field, e.g. Chrome's autofill. `code`, `keyCode`, `which` and the modifier keys are `undefined` then. */
+  @get external nativeEvent: t => ReactDOMTypes.keyboardEvent = "nativeEvent"
+
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
@@ -132,8 +152,10 @@ module Keyboard: {
   @get external charCode: t => int = "charCode"
   @get external code: t => string = "code"
   @get external ctrlKey: t => bool = "ctrlKey"
+
   @send
   external getModifierState: (t, string) => bool = "getModifierState"
+
   @get external key: t => string = "key"
   @get external keyCode: t => int = "keyCode"
   @get external locale: t => string = "locale"
@@ -145,62 +167,63 @@ module Keyboard: {
 }
 
 module Focus: {
-  type tag = JsxEvent.Focus.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.focusEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
+
   @get @return(nullable)
-  external relatedTarget: t => option<{..}> = "relatedTarget" /* Should return Dom.eventTarget */
+  external relatedTarget: t => option<ReactDOMTypes.eventTarget> = "relatedTarget"
 }
 
 module Form: {
-  type tag = JsxEvent.Form.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.event = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
 }
 
 module Mouse: {
-  type tag = JsxEvent.Mouse.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.mouseEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
@@ -210,28 +233,32 @@ module Mouse: {
   @get external clientX: t => int = "clientX"
   @get external clientY: t => int = "clientY"
   @get external ctrlKey: t => bool = "ctrlKey"
+
   @send
   external getModifierState: (t, string) => bool = "getModifierState"
+
   @get external metaKey: t => bool = "metaKey"
   @get external movementX: t => int = "movementX"
   @get external movementY: t => int = "movementY"
   @get external pageX: t => int = "pageX"
   @get external pageY: t => int = "pageY"
+
   @get @return(nullable)
-  external relatedTarget: t => option<{..}> = "relatedTarget" /* Should return Dom.eventTarget */
+  external relatedTarget: t => option<ReactDOMTypes.eventTarget> = "relatedTarget"
+
   @get external screenX: t => int = "screenX"
   @get external screenY: t => int = "screenY"
   @get external shiftKey: t => bool = "shiftKey"
 }
 
 module Pointer: {
-  type tag = JsxEvent.Pointer.tag
+  type tag
   type t = synthetic<tag>
 
   // Event
   @get external type_: t => string = "type"
-  @get external target: t => {..} = "target"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
 
   @get external eventPhase: t => int = "eventPhase"
 
@@ -245,14 +272,16 @@ module Pointer: {
   @get external timeStamp: t => float = "timeStamp"
 
   // SyntheticEvent
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.pointerEvent = "nativeEvent"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
   @send external persist: t => unit = "persist"
 
   // UIEvent
   @get external detail: t => int = "detail"
-  @get external view: t => Dom.window = "view" /* Should return DOMAbstractView/WindowProxy */
+
+  /** `None` when the native event has no view, e.g. for scroll events and events created by scripts. */
+  @get @return(nullable) external view: t => option<ReactDOMTypes.window> = "view"
 
   // MouseEvent
   @get external screenX: t => int = "screenX"
@@ -268,6 +297,7 @@ module Pointer: {
   @get external shiftKey: t => bool = "shiftKey"
   @get external altKey: t => bool = "altKey"
   @get external metaKey: t => bool = "metaKey"
+
   @send
   external getModifierState: (t, string) => bool = "getModifierState"
 
@@ -275,10 +305,10 @@ module Pointer: {
   @get external buttons: t => int = "buttons"
 
   @get @return(nullable)
-  external relatedTarget: t => option<{..}> = "relatedTarget" /* Should return Dom.eventTarget */
+  external relatedTarget: t => option<ReactDOMTypes.eventTarget> = "relatedTarget"
 
   // PointerEvent
-  @get external pointerId: t => Dom.eventPointerId = "pointerId"
+  @get external pointerId: t => int = "pointerId"
   @get external width: t => float = "width"
   @get external height: t => float = "height"
   @get external pressure: t => float = "pressure"
@@ -291,91 +321,97 @@ module Pointer: {
 }
 
 module Selection: {
-  type tag = JsxEvent.Selection.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.event = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
 }
 
 module Touch: {
-  type tag = JsxEvent.Touch.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.touchEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
   @get external altKey: t => bool = "altKey"
-  @get external changedTouches: t => {..} = "changedTouches" /* Should return Dom.touchList */
+  @get external changedTouches: t => ReactDOMTypes.touchList = "changedTouches"
   @get external ctrlKey: t => bool = "ctrlKey"
+
   @send
   external getModifierState: (t, string) => bool = "getModifierState"
+
   @get external metaKey: t => bool = "metaKey"
   @get external shiftKey: t => bool = "shiftKey"
-  @get external targetTouches: t => {..} = "targetTouches" /* Should return Dom.touchList */
-  @get external touches: t => {..} = "touches" /* Should return Dom.touchList */
+  @get external targetTouches: t => ReactDOMTypes.touchList = "targetTouches"
+  @get external touches: t => ReactDOMTypes.touchList = "touches"
 }
 
 module UI: {
-  type tag = JsxEvent.UI.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.event = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
-  @get external detail: t => int = "detail"
-  @get external view: t => Dom.window = "view" /* Should return DOMAbstractView/WindowProxy */
+
+  /** `None` for scroll events, whose native event has no detail. */
+  @get @return(nullable) external detail: t => option<int> = "detail"
+
+  /** `None` when the native event has no view, e.g. for scroll events and events created by scripts. */
+  @get @return(nullable) external view: t => option<ReactDOMTypes.window> = "view"
 }
 
 module Wheel: {
-  type tag = JsxEvent.Wheel.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.wheelEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
@@ -386,60 +422,60 @@ module Wheel: {
 }
 
 module Media: {
-  type tag = JsxEvent.Media.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.event = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
 }
 
 module Image: {
-  type tag = JsxEvent.Image.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.event = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
 }
 
 module Animation: {
-  type tag = JsxEvent.Animation.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.animationEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
@@ -449,24 +485,56 @@ module Animation: {
 }
 
 module Transition: {
-  type tag = JsxEvent.Transition.tag
+  type tag
   type t = synthetic<tag>
   @get external bubbles: t => bool = "bubbles"
   @get external cancelable: t => bool = "cancelable"
-  @get external currentTarget: t => {..} = "currentTarget"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
   @get external defaultPrevented: t => bool = "defaultPrevented"
   @get external eventPhase: t => int = "eventPhase"
   @get external isTrusted: t => bool = "isTrusted"
-  @get external nativeEvent: t => {..} = "nativeEvent"
+  @get external nativeEvent: t => ReactDOMTypes.transitionEvent = "nativeEvent"
   @send external preventDefault: t => unit = "preventDefault"
   @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
   @send external stopPropagation: t => unit = "stopPropagation"
   @send external isPropagationStopped: t => bool = "isPropagationStopped"
-  @get external target: t => {..} = "target"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
+
+  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
   @get external propertyName: t => string = "propertyName"
+
+  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
   @get external pseudoElement: t => string = "pseudoElement"
+
+  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
   @get external elapsedTime: t => float = "elapsedTime"
+}
+
+module Toggle: {
+  type tag
+  type t = synthetic<tag>
+  @get external bubbles: t => bool = "bubbles"
+  @get external cancelable: t => bool = "cancelable"
+  @get external currentTarget: t => ReactDOMTypes.element = "currentTarget"
+  @get external defaultPrevented: t => bool = "defaultPrevented"
+  @get external eventPhase: t => int = "eventPhase"
+  @get external isTrusted: t => bool = "isTrusted"
+  @get external nativeEvent: t => ReactDOMTypes.toggleEvent = "nativeEvent"
+  @send external preventDefault: t => unit = "preventDefault"
+  @send external isDefaultPrevented: t => bool = "isDefaultPrevented"
+  @send external stopPropagation: t => unit = "stopPropagation"
+  @send external isPropagationStopped: t => bool = "isPropagationStopped"
+  @get external target: t => ReactDOMTypes.eventTarget = "target"
+  @get external timeStamp: t => float = "timeStamp"
+  @get external type_: t => string = "type"
+  @send external persist: t => unit = "persist"
+  @get external oldState: t => [#closed | #"open"] = "oldState"
+  @get external newState: t => [#closed | #"open"] = "newState"
+
+  /** The element that triggered the toggle. Available in React 19.3 and later. */
+  @get @return(nullable)
+  external source: t => option<ReactDOMTypes.element> = "source"
 }

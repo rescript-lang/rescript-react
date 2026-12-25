@@ -1,8 +1,8 @@
-type abortSignal // WebAPI.EventAPI.abortSignal
+type abortSignal = ReactDOMTypes.abortSignal
 
 type nodeStream // NodeJs.Stream.stream
 
-type readableStream // WebAPI.FileAPI.readableStream
+type readableStream = ReactDOMTypes.readableStream
 
 type postponedState
 

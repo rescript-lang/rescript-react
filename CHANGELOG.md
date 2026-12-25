@@ -10,6 +10,43 @@
 > - :house: [Internal]
 > - :nail_care: [Polish]
 
+## Unreleased
+
+#### :boom: Breaking Change
+
+- Requires ReScript 13.0.0-alpha.8 or newer.
+- Split the bindings into three packages. Module names are unchanged, but the modules now ship in different packages:
+  - `@rescript/react`: `React`, `RescriptReactErrorBoundary`, and the new `ReactSyntheticEvent`. It no longer depends on `react-dom`.
+  - `@rescript/react-dom`: `ReactDOM`, `ReactDOMServer`, `ReactDOMStatic`, `ReactDOMStyle`, `ReactEvent`, `ReactTestUtils`, and the new `ReactDOMTypes`, `ReactDOMProps` and `ReactDOMStyleProps`. Required for lowercase JSX elements (`<div>`, …). Apart from the type changes below, the existing `ReactEvent` API is unchanged.
+  - `@rescript/browser-router`: `RescriptReactRouter`.
+
+  To migrate, install `@rescript/react-dom` and/or `@rescript/browser-router` alongside `@rescript/react`, add them to `dependencies` in `rescript.json`, and upgrade all three packages together. `@rescript/react` must be at least `0.16.0-beta.2`, since older versions contain the same modules.
+
+  Libraries that use lowercase JSX or any of the moved modules must add `@rescript/react-dom` (and/or `@rescript/browser-router`) to their own `rescript.json` `dependencies` and `package.json` `peerDependencies`. An app cannot do this for its dependencies. This includes libraries that only use React DOM's types, like React Native bindings that type react-native-web props with `ReactEvent.Mouse.t`.
+
+  `react-dom` is an optional peer dependency of `@rescript/react-dom`, so npm no longer installs it automatically: web apps must list it in their own dependencies. React Native apps that get `@rescript/react-dom` through a library don't get `react-dom`.
+
+- The element and component types, the event types, the host element props and the style record are now defined by the packages instead of aliasing the compiler's `Jsx`, `JsxEvent`, `JsxDOM` and `JsxDOMStyle` modules, which ReScript 13 removes. Code that names them must switch: `Jsx.element`, `Jsx.component`, `Jsx.componentLike` and the functions in `Jsx` → the same names in `React`, `JsxEvent.X.t` → `ReactEvent.X.t`, `JsxEvent.synthetic` → `ReactEvent.synthetic` (or `ReactSyntheticEvent.synthetic`), `JsxDOM.domProps` → `ReactDOM.domProps`, `JsxDOM.domRef` → `ReactDOM.domRef`, `JsxDOM.style` / `JsxDOMStyle.t` → `ReactDOM.Style.t`, and `JsxDOM.popover` / `JsxDOM.popoverTargetAction` → `ReactDOM.popover` / `ReactDOM.popoverTargetAction`. The records are defined in the new `ReactDOMProps` and `ReactDOMStyleProps` modules, so `open ReactDOM` and `open ReactDOM.Style` still don't bring their labels into scope. `ReactDOM` doesn't re-export the popover constructors: write them unqualified where the type is known (`popover=Auto`), or as `ReactDOMProps.Auto`.
+- The bindings no longer use the compiler's `Dom` module or open objects (`{..}`) for DOM values. `@rescript/react-dom` declares the DOM classes it refers to in the new `ReactDOMTypes`, with `@instanceOf`:
+  - `Dom.element` → `ReactDOM.element`, and `Dom.eventTarget`, `Dom.window`, … → `ReactDOMTypes.eventTarget`, `ReactDOMTypes.window`, …. For classes that `ReactDOMTypes` doesn't declare, such as `Dom.htmlElement`, use your DOM binding's type or declare the class, e.g. `@instanceOf("HTMLElement") type htmlElement = private ReactDOM.element`. After `open ReactDOM`, write `React.element` for React elements.
+  - In `ReactEvent`, `target` and `relatedTarget` return an `eventTarget`, `currentTarget` an `element`, `clipboardData` a `dataTransfer`, the touch lists a `touchList`, and `nativeEvent` the class of the native event, e.g. `mouseEvent` in `ReactEvent.Mouse`. `ReactEvent.Form.target(event)["value"]` no longer compiles: coerce the target to your DOM binding's type, or bind the field with `@get external value: ReactDOMTypes.eventTarget => string = "value"`.
+  - `ReactEvent.UI.view`, `ReactEvent.UI.detail` and `ReactEvent.Pointer.view` return an `option`, since some events don't have them. `ReactEvent.Pointer.pointerId` returns an `int`.
+- The host element props now match the last version of the compiler's `JsxDOM`, so the deprecated `begin_`, `end_` and `to_` props are removed. Use `begin`, `end` and `to`.
+
+#### :rocket: New Feature
+
+- DOM values can be used with any DOM binding that declares its types with `@instanceOf` and states their superclasses, without a dependency between the two: `:>` converts between two declarations of a class, e.g. `(event->ReactEvent.Mouse.currentTarget :> DOM.element)` or `ReactDOM.createPortal(children, (body :> ReactDOM.element))`. They can also be cases of untagged variants, which check them with `instanceof`.
+- Added `ReactSyntheticEvent` to `@rescript/react`: the part of the synthetic event API that React DOM and React Native share (`preventDefault`, `stopPropagation`, `currentTarget`, `nativeEvent`, `timeStamp`, …), usable without depending on React DOM. `ReactEvent` in `@rescript/react-dom` builds on it: `ReactEvent.Synthetic` adds the members that React DOM always sets, and `ReactEvent.Synthetic.t` is the same type as `ReactSyntheticEvent.t`.
+- Added the host element props that the compiler's `JsxDOM` gained after 13.0.0-alpha.6: the `on*Capture` handlers, `onCancel`, `onClose`, `onFullscreenChange` and `onFullscreenError` (React 19.3 and later), `onBeforeToggle`, `onToggle`, `onAuxClick`, `onScrollEnd`, `onResize`, `onTransitionStart`, `onTransitionRun` and `onTransitionCancel`. Added `ReactEvent.Toggle` (`oldState`, `newState`, `source`) for the toggle events.
+
+#### :bug: Bug Fix
+
+- `ReactTestUtils.DOM.findBySelector` returns `None` instead of `Some(null)` when nothing matches, and `ReactTestUtils.prepareContainer` no longer throws when the document has no body.
+
+#### :house: Internal
+
+- Moved the repository to an npm workspaces monorepo (`packages/*`) that is built from a ReScript monorepo root.
+
 ## 0.16.0-beta.1
 
 #### :boom: Breaking Change
