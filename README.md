@@ -17,7 +17,9 @@ This repository is a monorepo. The bindings are split into three packages, mirro
 
 `@rescript/react` has no DOM dependency, so it can be used on its own with other React renderers (e.g. React Native). `@rescript/react-dom` and `@rescript/browser-router` both require `@rescript/react`.
 
-Events are split the same way. `ReactSyntheticEvent` (in `@rescript/react`) binds the part of the synthetic event API that React DOM and React Native share: `preventDefault`, `stopPropagation`, `currentTarget`, `nativeEvent`, `timeStamp`, … `ReactEvent` (in `@rescript/react-dom`) builds on it: `ReactEvent.Synthetic` adds the members that React DOM always sets (`target`, `type_`, `bubbles`, …), and `ReactEvent.Mouse`, `ReactEvent.Keyboard`, … add the DOM event types. `ReactEvent.Synthetic.t` and `ReactSyntheticEvent.t` are the same type, and the `ReactSyntheticEvent` functions accept every DOM event.
+Events are split the same way. `ReactSyntheticEvent` (in `@rescript/react`) binds the part of the synthetic event API that React DOM and React Native share: `preventDefault`, `stopPropagation`, `currentTarget`, `nativeEvent`, `timeStamp`, … `ReactEvent` (in `@rescript/react-dom`) builds on it: `ReactEvent.Synthetic` adds the members that React DOM always sets (`target`, `type_`, `bubbles`, …), and `ReactEvent.Mouse`, `ReactEvent.Keyboard`, … add the DOM event types.
+
+The `ReactSyntheticEvent` functions accept the events of every renderer, including React DOM's. The `ReactEvent` functions only accept React DOM's, since many of them return DOM values. To pass a DOM event to a function that takes a `ReactSyntheticEvent.t`, convert it with `ReactSyntheticEvent.toSyntheticEvent`.
 
 `@rescript/react-dom` also defines the props of host elements (`ReactDOM.domProps`) and the style record (`ReactDOM.Style.t`). These used to come from the compiler. The records live in the `ReactDOMProps` and `ReactDOMStyleProps` modules, so that `open ReactDOM` doesn't bring their labels into scope. Refer to them through `ReactDOM`.
 
@@ -108,18 +110,20 @@ Without step 1, lowercase JSX fails to compile with `The module or file ReactDOM
 
 The element and component types, the event types, the host element props, the style record and the DOM types used to come from the compiler's `Jsx`, `JsxEvent`, `JsxDOM`, `JsxDOMStyle` and `Dom` modules. The packages now define them, and ReScript 13 removes the four `Jsx*` modules. If your code names the compiler modules, switch to the React ones:
 
-| Before                                              | After                                                                           |
-| --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Jsx.element`, `Jsx.component`, `Jsx.componentLike` | `React.element`, `React.component`, `React.componentLike`                       |
-| `Jsx.string`, `Jsx.array`, `Jsx.null`, …            | `React.string`, `React.array`, `React.null`, …                                  |
-| `JsxEvent.Mouse.t`, `JsxEvent.Keyboard.t`, …        | `ReactEvent.Mouse.t`, `ReactEvent.Keyboard.t`, …                                |
-| `JsxEvent.synthetic<'a>`, `JsxEvent.Synthetic.t`    | `ReactEvent.synthetic<'a>`, `ReactEvent.Synthetic.t` (or `ReactSyntheticEvent`) |
-| `JsxDOM.domProps`                                   | `ReactDOM.domProps`                                                             |
-| `JsxDOM.domRef`                                     | `ReactDOM.domRef`                                                               |
-| `JsxDOM.style`, `JsxDOMStyle.t`                     | `ReactDOM.Style.t`                                                              |
-| `JsxDOM.popover`, `JsxDOM.popoverTargetAction`      | `ReactDOM.popover`, `ReactDOM.popoverTargetAction`                              |
-| `Dom.element`                                       | `ReactDOM.element`                                                              |
-| `Dom.eventTarget`, `Dom.window`, …                  | `ReactDOMTypes.eventTarget`, `ReactDOMTypes.window`, …                          |
+| Before                                              | After                                                     |
+| --------------------------------------------------- | --------------------------------------------------------- |
+| `Jsx.element`, `Jsx.component`, `Jsx.componentLike` | `React.element`, `React.component`, `React.componentLike` |
+| `Jsx.string`, `Jsx.array`, `Jsx.null`, …            | `React.string`, `React.array`, `React.null`, …            |
+| `JsxEvent.Mouse.t`, `JsxEvent.Keyboard.t`, …        | `ReactEvent.Mouse.t`, `ReactEvent.Keyboard.t`, …          |
+| `JsxEvent.synthetic<'a>`, `JsxEvent.Synthetic.t`    | `ReactEvent.synthetic<'a>`, `ReactEvent.Synthetic.t`      |
+| `JsxDOM.domProps`                                   | `ReactDOM.domProps`                                       |
+| `JsxDOM.domRef`                                     | `ReactDOM.domRef`                                         |
+| `JsxDOM.style`, `JsxDOMStyle.t`                     | `ReactDOM.Style.t`                                        |
+| `JsxDOM.popover`, `JsxDOM.popoverTargetAction`      | `ReactDOM.popover`, `ReactDOM.popoverTargetAction`        |
+| `Dom.element`                                       | `ReactDOM.element`                                        |
+| `Dom.eventTarget`, `Dom.window`, …                  | `ReactDOMTypes.eventTarget`, `ReactDOMTypes.window`, …    |
+
+For the events of another renderer, such as React Native, use `ReactSyntheticEvent.synthetic<'a>` and `ReactSyntheticEvent.t` instead of the `ReactEvent` types. They are different types: a host element's handler, such as `onClick`, gets a `ReactEvent` type.
 
 `ReactDOMTypes` only declares the classes that React DOM's API refers to. For any other `Dom` type, such as `Dom.htmlElement`, use your DOM binding's type or declare the class, e.g. `@instanceOf("HTMLElement") type htmlElement = private ReactDOM.element`.
 
@@ -152,6 +156,8 @@ let isOwnClick = event =>
 #### For library authors
 
 ReScript only lets a package use the dependencies listed in its own `rescript.json`, so an app cannot fix this for its dependencies. If your library uses lowercase JSX or any of the modules above, add `@rescript/react-dom` (and/or `@rescript/browser-router`) to your library's `rescript.json` `dependencies` and `package.json` `peerDependencies`, and publish a new release. A library that is otherwise DOM-free and only uses the members of `ReactEvent.Synthetic` that `ReactSyntheticEvent` also has can switch to `ReactSyntheticEvent` and keep depending on `@rescript/react` alone. Raise its `@rescript/react` peer range to at least `0.16.0-beta.2`, the first version with `ReactSyntheticEvent`.
+
+Switching changes the type of the events your library passes to its users: a handler that takes a `ReactEvent.Synthetic.t` doesn't fit a prop of type `ReactSyntheticEvent.t => unit`. The handler has to take a `ReactSyntheticEvent.t`, or a `ReactSyntheticEvent.synthetic<_>` to accept both. It can no longer use the members that only `ReactEvent` has, such as `target`. If your users need those, keep `ReactEvent` and depend on `@rescript/react-dom`.
 
 A library that only needs React DOM's types also depends on `@rescript/react-dom`. For example, React Native bindings that type react-native-web props such as `onMouseEnter` with `ReactEvent.Mouse.t`. Using only types adds no JavaScript import, and `react-dom` is an optional peer of `@rescript/react-dom`, so native apps neither bundle nor install `react-dom`. The compiler's `JsxEvent` and `JsxDOM` are not an alternative: ReScript 13 removes them.
 
