@@ -17,6 +17,6 @@
     "pkg-pr-new": "^0.0.75",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "rescript": "https://pkg.pr.new/rescript@36a9096"
+    "rescript": "https://pkg.pr.new/rescript@759aded"
   }
 }

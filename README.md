@@ -108,7 +108,7 @@ Without step 1, lowercase JSX fails to compile with `The module or file ReactDOM
 
 #### Types that no longer come from the compiler
 
-The element and component types, the event types, the host element props, the style record and the DOM types used to come from the compiler's `Jsx`, `JsxEvent`, `JsxDOM`, `JsxDOMStyle` and `Dom` modules. The packages now define them, and ReScript 13 removes the four `Jsx*` modules. If your code names the compiler modules, switch to the React ones:
+The element and component types, the event types, the host element props, the style record and the DOM types used to come from the compiler's `Jsx`, `JsxEvent`, `JsxDOM`, `JsxDOMStyle` and `Dom` modules. The packages now define them, and ReScript 13 removes those modules. If your code names the compiler modules, switch to the React ones:
 
 | Before                                              | After                                                     |
 | --------------------------------------------------- | --------------------------------------------------------- |
@@ -178,10 +178,10 @@ All packages in this repository are versioned and released together.
 
 ### Development
 
-The packages live in [`packages/`](packages) and are managed with npm workspaces. The root `rescript.json` is a ReScript monorepo root that builds all of them. Until ReScript 13.0.0-alpha.8 is on npm, `rescript` is installed from a [pkg.pr.new](https://pkg.pr.new) build of [rescript-lang/rescript#9615](https://github.com/rescript-lang/rescript/pull/9615), which async components need. To try the packages in an app before then, install both the compiler and its runtime from there, since npm and pnpm look for the `@rescript/runtime` peer dependency on npm otherwise:
+The packages live in [`packages/`](packages) and are managed with npm workspaces. The root `rescript.json` is a ReScript monorepo root that builds all of them. Until ReScript 13.0.0-alpha.8 is on npm, `rescript` is installed from a [pkg.pr.new](https://pkg.pr.new) build of the compiler's `master` branch. To try the packages in an app before then, install both the compiler and its runtime from there, since npm and pnpm look for the `@rescript/runtime` peer dependency on npm otherwise:
 
 ```sh
-npm install https://pkg.pr.new/rescript@36a9096 https://pkg.pr.new/rescript-lang/rescript/@rescript/runtime@36a9096
+npm install https://pkg.pr.new/rescript@759aded https://pkg.pr.new/rescript-lang/rescript/@rescript/runtime@759aded
 ```
 
 To work on this repository:
