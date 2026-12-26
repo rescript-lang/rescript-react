@@ -1,0 +1,30 @@
+{
+  "name": "@rescript/browser-router",
+  "version": "0.16.0-beta.2",
+  "description": "A tiny browser router for ReScript React",
+  "files": [
+    "README.md",
+    "LICENSE",
+    "rescript.json",
+    "src/**/*.res",
+    "src/**/*.resi"
+  ],
+  "keywords": [
+    "rescript",
+    "react",
+    "router"
+  ],
+  "author": "Ricky Vetter",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rescript-lang/rescript-react.git",
+    "directory": "packages/browser-router"
+  },
+  "homepage": "https://rescript-lang.org/docs/react/latest/router",
+  "peerDependencies": {
+    "@rescript/react": "^0.16.0-beta.2",
+    "@rescript/runtime": ">=13.0.0-alpha.8",
+    "react": ">=19.2.0"
+  }
+}

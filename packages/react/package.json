@@ -1,0 +1,28 @@
+{
+  "name": "@rescript/react",
+  "version": "0.16.0-beta.2",
+  "description": "React bindings for ReScript",
+  "files": [
+    "README.md",
+    "LICENSE",
+    "rescript.json",
+    "src/**/*.res",
+    "src/**/*.resi"
+  ],
+  "keywords": [
+    "rescript",
+    "react"
+  ],
+  "author": "Ricky Vetter",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rescript-lang/rescript-react.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://rescript-lang.org/docs/react/latest/introduction",
+  "peerDependencies": {
+    "@rescript/runtime": ">=13.0.0-alpha.8",
+    "react": ">=19.2.0"
+  }
+}

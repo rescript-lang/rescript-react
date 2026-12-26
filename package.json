@@ -1,14 +1,10 @@
 {
-  "name": "@rescript/react",
-  "version": "0.16.0-beta.1",
-  "description": "React bindings for ReScript",
-  "files": [
-    "README.md",
-    "CHANGELOG.md",
-    "LICENSE",
-    "rescript.json",
-    "src/**/*.res",
-    "src/**/*.resi"
+  "name": "rescript-react-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/react",
+    "packages/react-dom",
+    "packages/browser-router"
   ],
   "scripts": {
     "build": "rescript build",
@@ -17,26 +13,10 @@
     "format": "rescript format",
     "test": "echo 'tests disabled for now'"
   },
-  "keywords": [
-    "rescript",
-    "react"
-  ],
-  "author": "Ricky Vetter",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/rescript-lang/rescript-react.git"
-  },
-  "homepage": "https://rescript-lang.org/docs/react/latest/introduction",
   "devDependencies": {
     "pkg-pr-new": "^0.0.75",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "rescript": "^13.0.0-alpha.5"
-  },
-  "peerDependencies": {
-    "@rescript/runtime": ">=13.0.0-alpha.5",
-    "react": ">=19.2.0",
-    "react-dom": ">=19.2.0"
+    "rescript": "https://pkg.pr.new/rescript@759aded"
   }
 }

@@ -1,4 +1,4 @@
-type t = JsxDOMStyle.t
+type t = ReactDOMStyleProps.t
 
 /* CSS2Properties: https://www.w3.org/TR/DOM-Level-2-Style/css.html#CSS-CSS2Properties */
 @val
