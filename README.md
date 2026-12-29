@@ -178,11 +178,7 @@ All packages in this repository are versioned and released together.
 
 ### Development
 
-The packages live in [`packages/`](packages) and are managed with npm workspaces. The root `rescript.json` is a ReScript monorepo root that builds all of them. Until ReScript 13.0.0-alpha.8 is on npm, `rescript` is installed from a [pkg.pr.new](https://pkg.pr.new) build of the compiler's `master` branch. To try the packages in an app before then, install both the compiler and its runtime from there, since npm and pnpm look for the `@rescript/runtime` peer dependency on npm otherwise:
-
-```sh
-npm install https://pkg.pr.new/rescript@759aded https://pkg.pr.new/rescript-lang/rescript/@rescript/runtime@759aded
-```
+The packages live in [`packages/`](packages) and are managed with npm workspaces. The root `rescript.json` is a ReScript monorepo root that builds all of them.
 
 To work on this repository:
 
