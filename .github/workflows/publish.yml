@@ -31,8 +31,8 @@ jobs:
     - name: Test
       run: npm run test
 
-    - name: Publish package to pkg.pr.new
-      run: npm exec -- pkg-pr-new publish "."
+    - name: Publish packages to pkg.pr.new
+      run: npm exec -- pkg-pr-new publish './packages/*'
 
   publish:
     needs:
@@ -57,19 +57,33 @@ jobs:
     - name: Configure release
       id: release
       run: |
-        PACKAGE_NAME=$(node -p "require('./package.json').name")
-        BASE_VERSION=$(node -p "require('./package.json').version")
-
         if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
           echo "::error::Release tags must match vX.X.X or vX.X.X-prerelease, got $GITHUB_REF_NAME."
           exit 1
         fi
 
         PACKAGE_VERSION="${GITHUB_REF_NAME#v}"
-        if [[ "$PACKAGE_VERSION" != "$BASE_VERSION" ]]; then
-          echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $BASE_VERSION."
-          exit 1
-        fi
+        echo "version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
+
+        WORKSPACES=$(node -p "require('./package.json').workspaces.join(' ')")
+
+        # Check every package before publishing any, so a release can't be left half-published.
+        for dir in $WORKSPACES; do
+          PACKAGE_NAME=$(node -p "require('./$dir/package.json').name")
+          BASE_VERSION=$(node -p "require('./$dir/package.json').version")
+
+          # All packages are released together and must share the tag's version.
+          if [[ "$PACKAGE_VERSION" != "$BASE_VERSION" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match $PACKAGE_NAME version $BASE_VERSION ($dir/package.json)."
+            exit 1
+          fi
+
+          # npm trusted publishing (OIDC) can't create a package, so the first version of a new package must be published by hand.
+          if ! npm view "$PACKAGE_NAME" name >/dev/null 2>&1; then
+            echo "::error::$PACKAGE_NAME does not exist on npm yet. Publish it once by hand and configure its trusted publisher before tagging (see Releasing in README.md)."
+            exit 1
+          fi
+        done
 
         if [[ "$PACKAGE_VERSION" == *-* ]]; then
           echo "npm_tag=next" >> "$GITHUB_OUTPUT"
@@ -77,16 +91,19 @@ jobs:
           echo "npm_tag=latest" >> "$GITHUB_OUTPUT"
         fi
 
-        if npm view "$PACKAGE_NAME@$PACKAGE_VERSION" version >/dev/null 2>&1; then
-          echo "already_published=true" >> "$GITHUB_OUTPUT"
-        else
-          echo "already_published=false" >> "$GITHUB_OUTPUT"
-        fi
+    - name: Publish packages to npm
+      env:
+        PACKAGE_VERSION: ${{ steps.release.outputs.version }}
+        NPM_TAG: ${{ steps.release.outputs.npm_tag }}
+      run: |
+        WORKSPACES=$(node -p "require('./package.json').workspaces.join(' ')")
 
-    - name: Publish package to npm
-      if: steps.release.outputs.already_published == 'false'
-      run: npm publish --provenance --access public --tag "${{ steps.release.outputs.npm_tag }}"
-
-    - name: Skip already published version
-      if: steps.release.outputs.already_published == 'true'
-      run: echo "$GITHUB_REF_NAME is already published; skipping npm publish."
+        # Publish in workspace order so @rescript/react goes out before the packages that depend on it.
+        for dir in $WORKSPACES; do
+          PACKAGE_NAME=$(node -p "require('./$dir/package.json').name")
+          if npm view "$PACKAGE_NAME@$PACKAGE_VERSION" version >/dev/null 2>&1; then
+            echo "$PACKAGE_NAME@$PACKAGE_VERSION is already published; skipping npm publish."
+            continue
+          fi
+          npm publish --workspace "$dir" --provenance --access public --tag "$NPM_TAG"
+        done

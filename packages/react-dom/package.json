@@ -1,0 +1,36 @@
+{
+  "name": "@rescript/react-dom",
+  "version": "0.16.0-beta.2",
+  "description": "React DOM bindings for ReScript",
+  "files": [
+    "README.md",
+    "LICENSE",
+    "rescript.json",
+    "src/**/*.res",
+    "src/**/*.resi"
+  ],
+  "keywords": [
+    "rescript",
+    "react",
+    "react-dom"
+  ],
+  "author": "Ricky Vetter",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rescript-lang/rescript-react.git",
+    "directory": "packages/react-dom"
+  },
+  "homepage": "https://rescript-lang.org/docs/react/latest/introduction",
+  "peerDependencies": {
+    "@rescript/react": "^0.16.0-beta.2",
+    "@rescript/runtime": ">=13.0.0-alpha.8",
+    "react": ">=19.2.0",
+    "react-dom": ">=19.2.0"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    }
+  }
+}
