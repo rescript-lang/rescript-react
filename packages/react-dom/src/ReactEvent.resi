@@ -8,6 +8,9 @@
    Targets, native events and other DOM values have the types of `ReactDOMTypes`. Use `:>` to convert them to
    the types of a DOM binding.
 
+   React only sets `currentTarget` while the handler runs, and resets it to `null` afterwards. In an async handler,
+   read it before the first `await`.
+
    In each module, the type `t` commonly means "the type of that module" (OCaml convention). In our case, e.g.
    `ReactEvent.Mouse.t` represents a ReactJS synthetic mouse event. You'd use it to type your props:
 
@@ -509,14 +512,12 @@ module Transition: {
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
 
-  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
-  @get external propertyName: t => string = "propertyName"
+  // React only copies these to the synthetic event for `onTransitionEnd`, so read them from the native event.
+  @get @scope("nativeEvent") external propertyName: t => string = "propertyName"
 
-  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
-  @get external pseudoElement: t => string = "pseudoElement"
+  @get @scope("nativeEvent") external pseudoElement: t => string = "pseudoElement"
 
-  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
-  @get external elapsedTime: t => float = "elapsedTime"
+  @get @scope("nativeEvent") external elapsedTime: t => float = "elapsedTime"
 }
 
 module Toggle: {
@@ -537,7 +538,11 @@ module Toggle: {
   @get external timeStamp: t => float = "timeStamp"
   @get external type_: t => string = "type"
   @send external persist: t => unit = "persist"
+
+  /** Needs a browser that dispatches a `ToggleEvent`. It is `undefined` where `<details>` dispatches a plain `Event`, e.g. in older browsers and jsdom. */
   @get external oldState: t => [#closed | #"open"] = "oldState"
+
+  /** Needs a browser that dispatches a `ToggleEvent`. It is `undefined` where `<details>` dispatches a plain `Event`, e.g. in older browsers and jsdom. */
   @get external newState: t => [#closed | #"open"] = "newState"
 
   /** The element that triggered the toggle. Available in React 19.3 and later. */
