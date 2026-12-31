@@ -10,7 +10,7 @@
 > - :house: [Internal]
 > - :nail_care: [Polish]
 
-## Unreleased
+## 0.16.0-beta.2
 
 #### :boom: Breaking Change
 
