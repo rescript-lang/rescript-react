@@ -10,6 +10,16 @@
 > - :house: [Internal]
 > - :nail_care: [Polish]
 
+## Unreleased
+
+#### :bug: Bug Fix
+
+- `ReactEvent.Transition.propertyName`, `pseudoElement` and `elapsedTime` no longer return `undefined` in `onTransitionStart`, `onTransitionRun` and `onTransitionCancel` handlers.
+
+#### :memo: Documentation
+
+- Documented that `currentTarget` is only set while the event handler runs, and that `ReactEvent.Toggle.oldState` and `newState` need a browser that dispatches a `ToggleEvent`.
+
 ## 0.16.0-beta.2
 
 #### :boom: Breaking Change

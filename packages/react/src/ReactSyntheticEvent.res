@@ -29,7 +29,7 @@ type tag
 /** A synthetic event of any kind. */
 type t = synthetic<tag>
 
-/** The element the handler is attached to. Its type depends on the renderer. */
+/** The element the handler is attached to. Its type depends on the renderer. React resets it to `null` after the handler returns, so read it before the first `await` in an async handler. */
 @get
 external currentTarget: synthetic<'a> => {..} = "currentTarget"
 

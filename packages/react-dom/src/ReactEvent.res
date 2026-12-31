@@ -337,14 +337,12 @@ module Transition = {
     type nativeEvent = ReactDOMTypes.transitionEvent
   })
 
-  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
-  @get external propertyName: t => string = "propertyName"
+  // React only copies these to the synthetic event for `onTransitionEnd`, so read them from the native event.
+  @get @scope("nativeEvent") external propertyName: t => string = "propertyName"
 
-  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
-  @get external pseudoElement: t => string = "pseudoElement"
+  @get @scope("nativeEvent") external pseudoElement: t => string = "pseudoElement"
 
-  /** React only sets this for `onTransitionEnd`. For the other transition events, read it from `nativeEvent`. */
-  @get external elapsedTime: t => float = "elapsedTime"
+  @get @scope("nativeEvent") external elapsedTime: t => float = "elapsedTime"
 }
 
 module Toggle = {
@@ -356,7 +354,10 @@ module Toggle = {
     type nativeEvent = ReactDOMTypes.toggleEvent
   })
 
+  /** Needs a browser that dispatches a `ToggleEvent`. It is `undefined` where `<details>` dispatches a plain `Event`, e.g. in older browsers and jsdom. */
   @get external oldState: t => [#closed | #"open"] = "oldState"
+
+  /** Needs a browser that dispatches a `ToggleEvent`. It is `undefined` where `<details>` dispatches a plain `Event`, e.g. in older browsers and jsdom. */
   @get external newState: t => [#closed | #"open"] = "newState"
 
   /** The element that triggered the toggle. Available in React 19.3 and later. */
